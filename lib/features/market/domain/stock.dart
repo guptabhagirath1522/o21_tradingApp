@@ -26,7 +26,7 @@ abstract final class StockUniverse {
     Stock(symbol: 'HDFCBANK', name: 'HDFC Bank', referencePrice: Money.paise(171245)),
     Stock(symbol: 'ICICIBANK', name: 'ICICI Bank', referencePrice: Money.paise(126890)),
     Stock(symbol: 'SBIN', name: 'State Bank of India', referencePrice: Money.paise(84215)),
-    Stock(symbol: 'ITC', name: 'ITC', referencePrice: Money.paise(47860)),
+    Stock(symbol: 'ITC', name: 'ITC Limited', referencePrice: Money.paise(47860)),
     Stock(symbol: 'LT', name: 'Larsen & Toubro', referencePrice: Money.paise(365520)),
     Stock(symbol: 'BHARTIARTL', name: 'Bharti Airtel', referencePrice: Money.paise(159835)),
     Stock(symbol: 'AXISBANK', name: 'Axis Bank', referencePrice: Money.paise(118470)),
