@@ -25,7 +25,7 @@ void main() {
       for (var i = 0; i < 1000; i++) {
         total += Money.parse('0.10');
       }
-      expect(total, Money.rupees(100));
+      expect(total, const Money.rupees(100));
 
       expect(Money.parse('1712.45').times(3), Money.parse('5137.35'));
     });
@@ -62,9 +62,9 @@ void main() {
 
   group('Percent', () {
     test('computes ratios to two decimals', () {
-      expect(Percent.ratio(Money.rupees(1), Money.rupees(3)).format(), '+33.33%');
-      expect(Percent.ratio(Money.rupees(-2), Money.rupees(3)).format(), '-66.67%');
-      expect(Percent.ratio(Money.rupees(5), Money.zero), Percent.zero);
+      expect(Percent.ratio(const Money.rupees(1), const Money.rupees(3)).format(), '+33.33%');
+      expect(Percent.ratio(const Money.rupees(-2), const Money.rupees(3)).format(), '-66.67%');
+      expect(Percent.ratio(const Money.rupees(5), Money.zero), Percent.zero);
       expect(Percent.zero.format(), '0.00%');
     });
   });

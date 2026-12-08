@@ -60,7 +60,7 @@ class ManualMarketFeed extends MarketFeed {
 /// A [QuoteStore] driven by [ManualMarketFeed] whose frame flushes are
 /// controlled by the test.
 class FakeMarket {
-  FakeMarket({bool flushImmediately = true}) : _flushImmediately = flushImmediately {
+  FakeMarket({this._flushImmediately = true}) {
     store = QuoteStore(feed: feed, scheduleFlush: _schedule);
   }
 

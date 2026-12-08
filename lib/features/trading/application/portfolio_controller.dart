@@ -13,10 +13,9 @@ import '../domain/portfolio.dart';
 class PortfolioController extends ChangeNotifier {
   PortfolioController({
     required PortfolioRepository repository,
-    required QuoteStore quotes,
+    required this._quotes,
     DateTime Function()? clock,
   })  : _repository = repository,
-        _quotes = quotes,
         _clock = clock ?? DateTime.now,
         _portfolio = repository.load();
 
