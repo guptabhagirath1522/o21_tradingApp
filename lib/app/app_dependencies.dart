@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/persistence/key_value_store.dart';
@@ -12,7 +13,7 @@ import '../features/watchlist/data/watchlist_repository.dart';
 
 enum HomeTab { market, watchlists, holdings, orders }
 
-/// Composition root: builds every long-lived service once at startup.
+
 class AppDependencies {
   AppDependencies({
     required this.feed,
@@ -22,8 +23,8 @@ class AppDependencies {
     this.storageWarning,
   });
 
-  /// Wires up storage and services. Falls back to in-memory storage if the
-  /// platform store can't be opened, so the app still launches.
+  
+  
   static Future<AppDependencies> create() async {
     KeyValueStore storage;
     String? warning;
@@ -63,8 +64,13 @@ class AppDependencies {
 
   final ValueNotifier<HomeTab> currentTab = ValueNotifier(HomeTab.market);
   final ValueNotifier<bool> showPerformanceOverlay = ValueNotifier(false);
+  final ValueNotifier<ThemeMode> themeMode = ValueNotifier(ThemeMode.light);
 
-  /// Wipes wallet, holdings, orders and watchlists back to first-launch state.
+  void toggleTheme() {
+    themeMode.value = themeMode.value == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
+  }
+
+  
   Future<void> resetDemoData() async {
     await portfolio.reset();
     await watchlists.reset();
@@ -73,6 +79,7 @@ class AppDependencies {
   void dispose() {
     currentTab.dispose();
     showPerformanceOverlay.dispose();
+    themeMode.dispose();
     portfolio.dispose();
     watchlists.dispose();
     quotes.dispose();

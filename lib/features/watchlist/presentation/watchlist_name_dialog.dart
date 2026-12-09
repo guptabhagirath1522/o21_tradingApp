@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/config/app_config.dart';
 
-/// Asks for a watchlist name, validating as the user types.
-/// Resolves to the trimmed name, or null if cancelled.
+
+
 Future<String?> showWatchlistNameDialog(
   BuildContext context, {
   required String title,

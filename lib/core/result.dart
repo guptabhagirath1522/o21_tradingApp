@@ -1,10 +1,9 @@
-/// Outcome of a user-initiated operation that can fail with a readable reason.
-sealed class Result<T> {
+  sealed class Result<T> {
   const Result();
 
   bool get isOk => this is Ok<T>;
 
-  /// The failure message, or `null` on success.
+
   String? get errorOrNull => switch (this) {
         Ok() => null,
         Err(:final message) => message,

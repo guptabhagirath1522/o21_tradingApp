@@ -25,12 +25,12 @@ typedef PortfolioSummary = ({
   Percent pnlPercent,
 });
 
-/// Keeps the holdings list sorted against live prices.
-///
-/// Listeners are notified only when the *order* of rows changes (or the
-/// holdings themselves change), not on every tick: each row repaints its own
-/// numbers via its quote subscription. So when a row crosses from loss to
-/// gain under P&L sort, the list re-lays out once; otherwise it is untouched.
+
+
+
+
+
+
 class HoldingsViewModel extends ChangeNotifier {
   HoldingsViewModel({required this._portfolio, required this._quotes}) {
     _portfolio.addListener(_onPortfolioChanged);
@@ -50,16 +50,16 @@ class HoldingsViewModel extends ChangeNotifier {
 
   HoldingsSort get sort => _sort;
 
-  /// Holdings in display order.
+  
   List<Holding> get holdings {
     final all = _portfolio.portfolio.holdings;
     return [for (final s in _order) all[s]!];
   }
 
-  /// Fires on any price or portfolio change; drives the summary header.
+  
   Listenable get valuation => _valuation;
 
-  /// Picks a sort field; choosing the active field flips its direction.
+  
   void sortBy(HoldingsSortField field) {
     _sort = field == _sort.field
         ? (field: field, descending: !_sort.descending)
@@ -67,8 +67,8 @@ class HoldingsViewModel extends ChangeNotifier {
     _resort(force: true);
   }
 
-  /// Totals from the same published quotes the rows display, so the header
-  /// always equals the sum of the visible rows.
+  
+  
   PortfolioSummary summarize() {
     var invested = Money.zero;
     var current = Money.zero;

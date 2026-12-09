@@ -9,7 +9,7 @@ import '../domain/order.dart';
 import '../domain/order_validation.dart';
 import '../domain/portfolio.dart';
 
-/// Owns the wallet, holdings and order history, and executes market orders.
+
 class PortfolioController extends ChangeNotifier {
   PortfolioController({
     required PortfolioRepository repository,
@@ -28,11 +28,11 @@ class PortfolioController extends ChangeNotifier {
 
   Portfolio get portfolio => _portfolio;
 
-  /// Executes a market order at the LTP at the instant of the call.
-  ///
-  /// The new state is persisted before it becomes visible; if saving fails
-  /// nothing changes and the caller gets an error, so the wallet, holdings
-  /// and history can never disagree with each other.
+  
+  
+  
+  
+  
   Future<Result<Order>> placeMarketOrder({
     required String symbol,
     required OrderSide side,
@@ -102,7 +102,7 @@ class PortfolioController extends ChangeNotifier {
     return Ok(order);
   }
 
-  /// Restores a fresh account with the starting balance.
+  
   Future<void> reset() async {
     await _repository.clear();
     _portfolio = Portfolio.initial(AppConfig.startingBalance);

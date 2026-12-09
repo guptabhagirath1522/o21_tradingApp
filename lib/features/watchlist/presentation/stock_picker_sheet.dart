@@ -2,10 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme.dart';
 import '../../../shared/widgets/quote_builder.dart';
+import '../../../shared/widgets/stock_avatar.dart';
 import '../../market/domain/stock.dart';
 
-/// Multi-select picker over the stock universe. Resolves to the chosen set of
-/// symbols, or null if dismissed.
+
+
 Future<Set<String>?> showStockPicker(
   BuildContext context, {
   required String watchlistName,
@@ -67,8 +68,26 @@ class _StockPickerSheetState extends State<_StockPickerSheet> {
                     value: checked,
                     onChanged: (_) => _toggle(stock.symbol),
                     controlAffinity: ListTileControlAffinity.leading,
-                    title: Text(stock.symbol, style: const TextStyle(fontWeight: FontWeight.w600)),
-                    subtitle: Text(stock.name),
+                    title: Row(
+                      children: [
+                        StockAvatar(symbol: stock.symbol, size: 30),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(stock.symbol, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                              Text(
+                                stock.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                     secondary: QuoteBuilder(
                       symbol: stock.symbol,
                       builder: (context, quote) => Column(

@@ -13,11 +13,11 @@ class Stock {
   final String symbol;
   final String name;
 
-  /// Previous close used to seed the mock feed and compute day change.
+  
   final Money referencePrice;
 }
 
-/// The fixed universe of tradable instruments used throughout the app.
+
 abstract final class StockUniverse {
   static const List<Stock> all = [
     Stock(symbol: 'RELIANCE', name: 'Reliance Industries', referencePrice: Money.paise(294550)),
@@ -40,7 +40,7 @@ abstract final class StockUniverse {
 
   static bool contains(String symbol) => _bySymbol.containsKey(symbol);
 
-  /// Throws [ArgumentError] for symbols outside the universe.
+  
   static Stock bySymbol(String symbol) =>
       _bySymbol[symbol] ?? (throw ArgumentError.value(symbol, 'symbol', 'Unknown stock'));
 }

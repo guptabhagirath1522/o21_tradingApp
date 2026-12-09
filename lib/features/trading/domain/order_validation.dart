@@ -2,13 +2,13 @@ import '../../../core/config/app_config.dart';
 import '../../../core/money/money.dart';
 import 'order.dart';
 
-/// Result of parsing the quantity text field.
+
 typedef QuantityInput = ({int? quantity, String? error});
 
 final RegExp _number = RegExp(r'^[+-]?\d*\.?\d*$');
 
-/// Parses raw quantity text, rejecting empty, non-numeric, fractional,
-/// zero, negative and oversized input with a message suitable for inline UI.
+
+
 QuantityInput parseQuantity(String raw) {
   final text = raw.trim();
   if (text.isEmpty) return (quantity: null, error: 'Enter a quantity');
@@ -33,8 +33,8 @@ QuantityInput parseQuantity(String raw) {
   return (quantity: value, error: null);
 }
 
-/// Checks an order against the wallet (buys) or position (sells).
-/// Returns a user-facing reason when the order cannot be placed.
+
+
 String? validateOrder({
   required OrderSide side,
   required String symbol,

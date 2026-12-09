@@ -4,8 +4,8 @@ import '../../../core/money/money.dart';
 import 'holding.dart';
 import 'order.dart';
 
-/// Wallet, positions and order history, persisted together as one snapshot so
-/// a crash can never leave a debited wallet without its matching holding.
+
+
 @immutable
 class Portfolio {
   Portfolio({
@@ -18,11 +18,11 @@ class Portfolio {
   factory Portfolio.initial(Money balance) =>
       Portfolio(balance: balance, holdings: const {}, orders: const []);
 
-  /// Available cash.
+  
   final Money balance;
   final Map<String, Holding> holdings;
 
-  /// Newest first.
+  
   final List<Order> orders;
 
   int heldQuantity(String symbol) => holdings[symbol]?.quantity ?? 0;

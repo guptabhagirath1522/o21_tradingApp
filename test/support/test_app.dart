@@ -21,7 +21,12 @@ class TestHarness {
   }
 
   Future<void> openTab(String label) async {
-    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(label)));
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const Key('bottom-nav')),
+        matching: find.byTooltip(label),
+      ),
+    );
     await tester.pumpAndSettle();
   }
 }
@@ -40,7 +45,11 @@ void testApp(
 
     final store = storage?.call() ?? InMemoryStore();
     final market = FakeMarket();
-    final deps = AppDependencies.forStorage(store, feed: market.feed, quotes: market.store);
+    final deps = AppDependencies.forStorage(
+      store,
+      feed: market.feed,
+      quotes: market.store,
+    );
     await tester.pumpWidget(TradingApp(dependencies: deps));
     await tester.pump();
     try {

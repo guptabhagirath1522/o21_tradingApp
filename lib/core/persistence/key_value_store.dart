@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Minimal persistence port so repositories stay testable without plugins.
+
 abstract interface class KeyValueStore {
   String? read(String key);
   Future<void> write(String key, String value);
@@ -28,7 +28,7 @@ class SharedPreferencesStore implements KeyValueStore {
   Future<void> delete(String key) => _prefs.remove(key);
 }
 
-/// Used in tests, and as a fallback when platform storage is unavailable.
+
 class InMemoryStore implements KeyValueStore {
   InMemoryStore([Map<String, String>? initial]) : _values = {...?initial};
 
@@ -52,11 +52,11 @@ class StorageException implements Exception {
   String toString() => 'StorageException: $message';
 }
 
-/// Decodes a JSON object stored under [key].
-///
-/// Returns `null` when nothing is stored. Corrupt or unexpected data is logged
-/// and also treated as absent so the app can start from defaults instead of
-/// crashing on launch.
+
+
+
+
+
 Map<String, Object?>? readJsonObject(KeyValueStore store, String key) {
   final raw = store.read(key);
   if (raw == null) return null;

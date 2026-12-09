@@ -14,7 +14,7 @@ class PortfolioRepository {
 
   final KeyValueStore _store;
 
-  /// Loads the saved portfolio, or a fresh one with the starting balance.
+  
   Portfolio load() {
     final json = readJsonObject(_store, storageKey);
     if (json == null) return Portfolio.initial(AppConfig.startingBalance);

@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../../core/money/money.dart';
 import '../../../core/money/percent.dart';
 
-/// A single trade print from the market-data feed.
+
 @immutable
 class PriceTick {
   const PriceTick({
@@ -22,7 +22,7 @@ class PriceTick {
 
 enum PriceDirection { up, down, unchanged }
 
-/// The derived, displayable state of one instrument.
+
 @immutable
 class Quote {
   const Quote({
@@ -49,16 +49,16 @@ class Quote {
 
   final String symbol;
 
-  /// Last traded price.
+  
   final Money ltp;
   final Money previousClose;
   final Money dayHigh;
   final Money dayLow;
 
-  /// Movement relative to the previously published quote; drives the flash.
+  
   final PriceDirection direction;
 
-  /// Monotonic per-symbol counter; changes whenever a new quote is published.
+  
   final int sequence;
   final DateTime updatedAt;
 

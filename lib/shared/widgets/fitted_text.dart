@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Single-line text that shrinks to fit instead of overflowing or wrapping.
-/// Used for figures, where truncating digits would be misleading.
+
+
 class FittedText extends StatelessWidget {
   const FittedText(this.text, {super.key, this.style, this.alignment = Alignment.centerRight});
 

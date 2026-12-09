@@ -3,11 +3,11 @@ import 'package:flutter/foundation.dart';
 import '../../../core/money/money.dart';
 import '../../../core/money/percent.dart';
 
-/// A position in one stock.
-///
-/// The cost basis is kept as the exact total [invested] rather than an average
-/// price, because an average can need fractions of a paisa (₹100 for 3 shares).
-/// The average is derived for display only, so P&L never inherits its rounding.
+
+
+
+
+
 @immutable
 class Holding {
   const Holding({
@@ -20,7 +20,7 @@ class Holding {
   final int quantity;
   final Money invested;
 
-  /// Average cost per share, rounded to the nearest paisa for display.
+  
   Money get averagePrice => invested.scaledBy(1, quantity);
 
   Money currentValue(Money ltp) => ltp.times(quantity);
@@ -32,7 +32,7 @@ class Holding {
   Holding add(int shares, Money cost) =>
       Holding(symbol: symbol, quantity: quantity + shares, invested: invested + cost);
 
-  /// Cost basis attributable to [shares], proportional to the current basis.
+  
   Money costOf(int shares) =>
       shares == quantity ? invested : invested.scaledBy(shares, quantity);
 

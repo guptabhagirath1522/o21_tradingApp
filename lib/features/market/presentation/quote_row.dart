@@ -3,16 +3,17 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme.dart';
 import '../../../shared/widgets/price_flash.dart';
 import '../../../shared/widgets/quote_builder.dart';
+import '../../../shared/widgets/stock_avatar.dart';
 import '../domain/quote.dart';
 import '../domain/stock.dart';
 
-/// Column widths shared by [QuoteRow] and [QuoteColumnHeader] so they align.
-const double _ltpWidth = 118;
-const double _changeWidth = 86;
 
-/// One instrument: symbol and name on the left, live LTP and change on the
-/// right. Only the numeric cells subscribe to ticks; the static left side is
-/// built once.
+const double _ltpWidth = 104;
+const double _changeWidth = 84;
+
+
+
+
 class QuoteRow extends StatelessWidget {
   const QuoteRow({
     super.key,
@@ -34,15 +35,20 @@ class QuoteRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(leading == null ? 16 : 4, 10, 12, 10),
+        padding: EdgeInsets.fromLTRB(leading == null ? 14 : 4, 10, 14, 10),
         child: Row(
           children: [
             ?leading,
+            StockAvatar(symbol: symbol, size: 38),
+            const SizedBox(width: 11),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(symbol, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
+                  Text(
+                    symbol,
+                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700, letterSpacing: -0.2),
+                  ),
                   const SizedBox(height: 2),
                   Text(
                     stock.name,
@@ -53,6 +59,7 @@ class QuoteRow extends StatelessWidget {
                 ],
               ),
             ),
+            const SizedBox(width: 6),
             QuoteBuilder(
               symbol: symbol,
               builder: (context, quote) => _QuoteCells(quote: quote, showDayRange: showDayRange),
@@ -77,6 +84,7 @@ class _QuoteCells extends StatelessWidget {
     final changeColor = colors.forSign(quote.change.paise.sign);
     final small = theme.textTheme.bodySmall!.merge(tabularFigures);
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
           width: _ltpWidth,
@@ -87,7 +95,7 @@ class _QuoteCells extends StatelessWidget {
                 quote: quote,
                 child: Text(
                   quote.ltp.format(symbol: false),
-                  style: theme.textTheme.titleSmall!.merge(tabularFigures).copyWith(fontWeight: FontWeight.w600),
+                  style: theme.textTheme.titleSmall!.merge(tabularFigures).copyWith(fontWeight: FontWeight.w700),
                 ),
               ),
               if (showDayRange)
@@ -98,21 +106,35 @@ class _QuoteCells extends StatelessWidget {
                     child: Text(
                       '${quote.dayLow.format(symbol: false)} – ${quote.dayHigh.format(symbol: false)}',
                       maxLines: 1,
-                      style: small.copyWith(fontSize: 10.5, color: colors.muted),
+                      style: small.copyWith(fontSize: 10, color: colors.muted),
                     ),
                   ),
                 ),
             ],
           ),
         ),
+        const SizedBox(width: 4),
         SizedBox(
           width: _changeWidth,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(quote.change.format(symbol: false, signed: true), style: small.copyWith(color: changeColor)),
+              Text(
+                quote.change.format(symbol: false, signed: true),
+                style: small.copyWith(color: changeColor, fontWeight: FontWeight.w600),
+              ),
               const SizedBox(height: 2),
-              Text(quote.changePercent.format(), style: small.copyWith(color: changeColor)),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                decoration: BoxDecoration(
+                  color: changeColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  quote.changePercent.format(),
+                  style: small.copyWith(color: changeColor, fontSize: 11, fontWeight: FontWeight.w700),
+                ),
+              ),
             ],
           ),
         ),
@@ -130,9 +152,13 @@ class QuoteColumnHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final style = theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant, letterSpacing: 0.4);
+    final style = theme.textTheme.labelSmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+      fontWeight: FontWeight.w600,
+      letterSpacing: 0.5,
+    );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 12, 6),
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
       child: Row(
         children: [
           Expanded(child: Text(leadingLabel.toUpperCase(), style: style)),
@@ -140,10 +166,11 @@ class QuoteColumnHeader extends StatelessWidget {
             width: _ltpWidth,
             child: Padding(
               padding: const EdgeInsets.only(right: 6),
-              child: Text(showDayRange ? 'LTP ₹ · DAY RANGE' : 'LTP ₹', style: style, textAlign: TextAlign.end),
+              child: Text(showDayRange ? 'LTP ₹ · RANGE' : 'LTP ₹', style: style, textAlign: TextAlign.end),
             ),
           ),
-          SizedBox(width: _changeWidth, child: Text('CHG · CHG%', style: style, textAlign: TextAlign.end)),
+          const SizedBox(width: 4),
+          SizedBox(width: _changeWidth, child: Text('CHG · %', style: style, textAlign: TextAlign.end)),
         ],
       ),
     );

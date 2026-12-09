@@ -14,13 +14,15 @@ class TradingApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppScope(
       dependencies: dependencies,
-      child: ValueListenableBuilder<bool>(
-        valueListenable: dependencies.showPerformanceOverlay,
-        builder: (context, showOverlay, _) => MaterialApp(
+      child: ListenableBuilder(
+        listenable: Listenable.merge([dependencies.showPerformanceOverlay, dependencies.themeMode]),
+        builder: (context, _) => MaterialApp(
           title: 'O21 Trader',
           debugShowCheckedModeBanner: false,
-          showPerformanceOverlay: showOverlay,
-          theme: AppTheme.dark(),
+          showPerformanceOverlay: dependencies.showPerformanceOverlay.value,
+          theme: AppTheme.light(),
+          darkTheme: AppTheme.dark(),
+          themeMode: dependencies.themeMode.value,
           home: const HomeShell(),
         ),
       ),

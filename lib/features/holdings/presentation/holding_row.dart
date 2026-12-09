@@ -4,10 +4,11 @@ import '../../../app/theme.dart';
 import '../../../shared/widgets/fitted_text.dart';
 import '../../../shared/widgets/price_flash.dart';
 import '../../../shared/widgets/quote_builder.dart';
+import '../../../shared/widgets/stock_avatar.dart';
 import '../../trading/domain/holding.dart';
 
-/// One position. The left half (symbol, quantity, cost) is static between
-/// orders; only the right half (P&L, LTP, value) subscribes to ticks.
+
+
 class HoldingRow extends StatelessWidget {
   const HoldingRow({super.key, required this.holding, this.onTap});
 
@@ -17,31 +18,34 @@ class HoldingRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final palette = AppPalette.of(context);
     final muted = theme.colorScheme.onSurfaceVariant;
     final small = theme.textTheme.bodySmall!.merge(tabularFigures).copyWith(color: muted);
 
     return InkWell(
       onTap: onTap,
       child: DecoratedBox(
-        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: theme.dividerTheme.color!))),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: palette.cardBorder))),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
+              StockAvatar(symbol: holding.symbol, size: 38),
+              const SizedBox(width: 11),
               Expanded(
                 flex: 5,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(holding.symbol, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 4),
+                    Text(holding.symbol, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 3),
                     FittedText(
                       'Qty ${holding.quantity} · Avg ${holding.averagePrice.format()}',
                       style: small,
                       alignment: Alignment.centerLeft,
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 1),
                     FittedText(
                       'Invested ${holding.invested.format()}',
                       style: small,
@@ -50,7 +54,7 @@ class HoldingRow extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 10),
               Expanded(
                 flex: 6,
                 child: QuoteBuilder(
@@ -65,7 +69,7 @@ class HoldingRow extends StatelessWidget {
                           '${pnl.format(signed: true)} (${holding.pnlPercent(quote.ltp).format()})',
                           style: theme.textTheme.titleSmall!
                               .merge(tabularFigures)
-                              .copyWith(color: color, fontWeight: FontWeight.w600),
+                              .copyWith(color: color, fontWeight: FontWeight.w700),
                         ),
                         const SizedBox(height: 2),
                         PriceFlash(
@@ -73,7 +77,7 @@ class HoldingRow extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
                           child: FittedText(
                             'LTP ${quote.ltp.format()}',
-                            style: small.copyWith(color: theme.colorScheme.onSurface),
+                            style: small.copyWith(color: theme.colorScheme.onSurface, fontWeight: FontWeight.w600),
                           ),
                         ),
                         const SizedBox(height: 1),

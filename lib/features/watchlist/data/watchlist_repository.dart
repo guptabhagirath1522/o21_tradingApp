@@ -15,7 +15,7 @@ class WatchlistRepository {
 
   final KeyValueStore _store;
 
-  /// First-launch content: two lists sharing HDFCBANK and ICICIBANK.
+  
   static WatchlistSnapshot get defaults => (
         watchlists: [
           Watchlist(id: 'default-1', name: 'Watchlist 1', symbols: ['RELIANCE', 'TCS', 'INFY', 'HDFCBANK', 'ICICIBANK']),
@@ -48,7 +48,7 @@ class WatchlistRepository {
         }),
       );
 
-  /// Drops unknown and duplicate symbols that could only come from a bad save.
+  
   Watchlist _sanitize(Watchlist list) {
     final seen = <String>{};
     final symbols = [

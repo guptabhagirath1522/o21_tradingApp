@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
 
-/// A "label ........ value" line used in summaries and receipts.
+
 class LabelValueRow extends StatelessWidget {
   const LabelValueRow({
     super.key,
@@ -17,7 +17,6 @@ class LabelValueRow extends StatelessWidget {
   final Color? valueColor;
   final bool emphasize;
 
-  /// Convenience for plain-text values.
   LabelValueRow.text({
     super.key,
     required this.label,

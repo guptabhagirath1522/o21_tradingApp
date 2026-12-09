@@ -94,11 +94,31 @@ void main() {
       expect(isEnabled(h.tester, submitButton), isFalse);
     });
 
+    testApp('cancelling confirmation dialog leaves wallet and holdings unchanged', (h) async {
+      await h.tick('INFY', '1875.35');
+      await openTicket(h, 'INFY');
+      await enterQuantity(h, '4');
+      await h.tester.tap(submitButton);
+      await h.tester.pumpAndSettle();
+
+      expect(find.text('Confirm Buy Order'), findsOneWidget);
+      await h.tester.tap(find.text('Cancel'));
+      await h.tester.pumpAndSettle();
+
+      expect(find.byType(OrderTicketScreen), findsOneWidget);
+      expect(h.deps.portfolio.portfolio.balance, AppConfig.startingBalance);
+      expect(h.deps.portfolio.portfolio.holdings, isEmpty);
+    });
+
     testApp('successful buy shows confirmation, debits wallet, creates holding', (h) async {
       await h.tick('INFY', '1875.35');
       await openTicket(h, 'INFY');
       await enterQuantity(h, '4');
       await h.tester.tap(submitButton);
+      await h.tester.pumpAndSettle();
+
+      expect(find.text('Confirm Buy Order'), findsOneWidget);
+      await h.tester.tap(find.text('Confirm Buy'));
       await h.tester.pumpAndSettle();
 
       expect(find.byType(OrderConfirmationScreen), findsOneWidget);

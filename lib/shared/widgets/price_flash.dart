@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/theme.dart';
 import '../../features/market/domain/quote.dart';
 
-/// Briefly tints its background green or red when [quote] ticks up or down.
-///
-/// Only the background repaints during the fade; [child] is built once per
-/// tick and reused for every animation frame.
+
+
+
+
 class PriceFlash extends StatefulWidget {
   const PriceFlash({
     super.key,

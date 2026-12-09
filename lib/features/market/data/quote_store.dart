@@ -3,34 +3,27 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 
+import '../../../core/money/money.dart';
 import '../domain/market_feed.dart';
+import '../domain/price_history.dart';
 import '../domain/quote.dart';
 
-/// Schedules [flush] to run once before the next frame is built.
 typedef FlushScheduler = void Function(VoidCallback flush);
 
-/// The single source of truth for prices in the app.
-///
-/// Every symbol owns one [ValueListenable]. Widgets subscribe to exactly the
-/// symbols they render, so a tick for SBIN rebuilds SBIN cells only, and two
-/// watchlists containing SBIN read the very same notifier.
-///
-/// Incoming ticks are applied to an internal "latest" map immediately but are
-/// *published* to listeners at most once per frame. Under a burst of 100+
-/// ticks/sec this coalesces work into one rebuild per affected symbol per
-/// frame, so UI cost is bounded by the frame rate rather than the tick rate.
 class QuoteStore {
   QuoteStore({
     required MarketFeed feed,
     FlushScheduler? scheduleFlush,
     DateTime Function()? clock,
-  })  : _scheduleFlush = scheduleFlush ?? _nextFrame,
-        _clock = clock ?? DateTime.now {
+  }) : _scheduleFlush = scheduleFlush ?? _nextFrame,
+       _clock = clock ?? DateTime.now {
     final now = _clock();
     for (final symbol in feed.symbols) {
-      final initial = Quote.initial(symbol, feed.previousClose(symbol), now);
+      final close = feed.previousClose(symbol);
+      final initial = Quote.initial(symbol, close, now);
       _latest[symbol] = initial;
       _published[symbol] = ValueNotifier(initial);
+      _history[symbol] = SymbolPriceHistory.seeded(close, symbol.hashCode);
     }
     _subscription = feed.ticks.listen(_onTick);
     _throughputTimer = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -43,6 +36,7 @@ class QuoteStore {
   final DateTime Function() _clock;
   final Map<String, Quote> _latest = {};
   final Map<String, ValueNotifier<Quote>> _published = {};
+  final Map<String, SymbolPriceHistory> _history = {};
   final Set<String> _dirty = {};
   late final StreamSubscription<PriceTick> _subscription;
   late final Timer _throughputTimer;
@@ -50,30 +44,35 @@ class QuoteStore {
   bool _disposed = false;
   int _ticksThisSecond = 0;
 
-  /// Ticks received during the last full second, for the feed status UI.
   final ValueNotifier<int> throughput = ValueNotifier(0);
 
   Iterable<String> get symbols => _published.keys;
 
-  /// Listenable for a symbol's published quote. Rebuild-scoped UI binds here.
   ValueListenable<Quote> listenable(String symbol) => _notifier(symbol);
 
-  /// The quote currently shown on screen.
   Quote quoteOf(String symbol) => _notifier(symbol).value;
 
-  /// The freshest quote including ticks not yet painted. Use this for order
-  /// execution so fills reflect the LTP at the instant of submission.
+  List<Money> priceHistory(String symbol) {
+    _notifier(symbol);
+    return _history[symbol]!.points;
+  }
+
+  List<OhlcCandle> candlesOf(String symbol) {
+    _notifier(symbol);
+    return _history[symbol]!.candles;
+  }
+
   Quote latestQuote(String symbol) {
     _notifier(symbol); // validates the symbol
     return _latest[symbol]!;
   }
 
-  /// Notifies when any of [symbols] publishes a new quote.
   Listenable listenableFor(Iterable<String> symbols) =>
       Listenable.merge([for (final s in symbols) _notifier(s)]);
 
   ValueNotifier<Quote> _notifier(String symbol) =>
-      _published[symbol] ?? (throw ArgumentError.value(symbol, 'symbol', 'Unknown stock'));
+      _published[symbol] ??
+      (throw ArgumentError.value(symbol, 'symbol', 'Unknown stock'));
 
   void _onTick(PriceTick tick) {
     final previous = _latest[tick.symbol];
@@ -106,7 +105,9 @@ class QuoteStore {
       final notifier = _published[symbol]!;
       final shown = notifier.value;
       final next = _latest[symbol]!;
-      if (next.ltp == shown.ltp && next.dayHigh == shown.dayHigh && next.dayLow == shown.dayLow) {
+      if (next.ltp == shown.ltp &&
+          next.dayHigh == shown.dayHigh &&
+          next.dayLow == shown.dayLow) {
         continue; // Nothing visible changed; skip the rebuild.
       }
       final direction = switch (next.ltp.compareTo(shown.ltp)) {
@@ -114,8 +115,12 @@ class QuoteStore {
         < 0 => PriceDirection.down,
         _ => PriceDirection.unchanged,
       };
-      final published = next.copyWith(direction: direction, sequence: shown.sequence + 1);
+      final published = next.copyWith(
+        direction: direction,
+        sequence: shown.sequence + 1,
+      );
       _latest[symbol] = published;
+      _history[symbol]!.record(published.ltp);
       notifier.value = published;
     }
   }

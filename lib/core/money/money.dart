@@ -1,20 +1,12 @@
 import 'package:flutter/foundation.dart';
 
-/// An exact amount of Indian Rupees, stored as a whole number of paise.
-///
-/// All arithmetic is integer arithmetic, so values never accumulate binary
-/// floating-point error (e.g. `0.1 + 0.2 != 0.3`).
+
 @immutable
 class Money implements Comparable<Money> {
   const Money.paise(this.paise);
 
-  /// Builds an amount from whole rupees plus paise, e.g. `Money.rupees(2945, 50)`.
   const Money.rupees(int rupees, [int paise = 0]) : paise = rupees * 100 + paise;
 
-  /// Parses a decimal rupee string such as `"2945.5"` or `"-12.05"` exactly.
-  ///
-  /// Throws [FormatException] for anything that is not a plain decimal with at
-  /// most two fractional digits.
   factory Money.parse(String input) {
     final match = _pattern.firstMatch(input.trim());
     if (match == null) {

@@ -10,7 +10,7 @@ enum OrderSide {
   final String label;
 }
 
-/// An executed simulated market order.
+
 @immutable
 class Order {
   const Order({
@@ -28,11 +28,11 @@ class Order {
   final OrderSide side;
   final int quantity;
 
-  /// Fill price: the LTP at the instant the order was submitted.
+  
   final Money price;
   final DateTime placedAt;
 
-  /// Profit or loss booked by a sell against the average cost; null for buys.
+  
   final Money? realizedPnl;
 
   Money get value => price.times(quantity);

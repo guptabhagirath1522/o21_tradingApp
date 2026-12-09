@@ -2,13 +2,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/app_scope.dart';
 import '../../../app/theme.dart';
+import '../../../core/money/money.dart';
 import '../../../shared/formatting.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/fitted_text.dart';
+import '../../../shared/widgets/stock_avatar.dart';
+import '../../../shared/widgets/theme_toggle_button.dart';
 import '../../market/presentation/feed_status_button.dart';
 import '../domain/order.dart';
 
-/// Executed order history, newest first, with the wallet balance on top.
 class OrdersScreen extends StatelessWidget {
   const OrdersScreen({super.key});
 
@@ -16,27 +18,98 @@ class OrdersScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = AppScope.of(context).portfolio;
     final theme = Theme.of(context);
+    final palette = AppPalette.of(context);
+    final colors = MarketColors.of(context);
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Orders'),
-        actions: const [FeedStatusButton(), SizedBox(width: 8)],
+        actions: const [
+          ThemeToggleButton(),
+          SizedBox(width: 6),
+          FeedStatusButton(),
+          SizedBox(width: 12),
+        ],
       ),
       body: ListenableBuilder(
         listenable: controller,
         builder: (context, _) {
           final portfolio = controller.portfolio;
+          final realized = portfolio.orders.fold<Money>(
+            Money.zero,
+            (sum, o) => sum + (o.realizedPnl ?? Money.zero),
+          );
+          final hasRealized = portfolio.orders.any((o) => o.realizedPnl != null);
+
           return Column(
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                child: Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.account_balance_wallet_outlined),
-                    title: const Text('Available balance'),
-                    trailing: Text(
-                      portfolio.balance.format(),
-                      style: theme.textTheme.titleMedium!.merge(tabularFigures).copyWith(fontWeight: FontWeight.w600),
-                    ),
+                child: Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: palette.heroBg,
+                    borderRadius: BorderRadius.circular(22),
+                    border: palette.isDark ? Border.all(color: palette.cardBorder) : null,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: palette.accent.withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Icon(Icons.account_balance_wallet_outlined, color: palette.accent),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Available balance',
+                              style: theme.textTheme.labelMedium?.copyWith(color: palette.heroMuted),
+                            ),
+                            const SizedBox(height: 2),
+                            FittedText(
+                              portfolio.balance.format(),
+                              alignment: Alignment.centerLeft,
+                              style: theme.textTheme.titleLarge!
+                                  .merge(tabularFigures)
+                                  .copyWith(color: palette.heroFg, fontWeight: FontWeight.w800),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.08),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              pluralize(portfolio.orders.length, 'order'),
+                              style: theme.textTheme.labelSmall?.copyWith(color: palette.heroFg),
+                            ),
+                          ),
+                          if (hasRealized) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              'Realised ${realized.format(signed: true)}',
+                              style: theme.textTheme.labelSmall!.merge(tabularFigures).copyWith(
+                                    color: colors.forSign(realized.paise.sign),
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -47,14 +120,25 @@ class OrdersScreen extends StatelessWidget {
                         title: 'No orders yet',
                         message: 'Orders you place from the Market, a watchlist or Holdings will appear here.',
                       )
-                    : ListView.separated(
-                        key: const PageStorageKey('orders-list'),
-                        itemCount: portfolio.orders.length,
-                        separatorBuilder: (_, _) => const Divider(indent: 16),
-                        itemBuilder: (context, index) {
-                          final order = portfolio.orders[index];
-                          return _OrderRow(key: ValueKey(order.id), order: order);
-                        },
+                    : Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: palette.cardBg,
+                            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+                            border: Border.all(color: palette.cardBorder),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: ListView.separated(
+                            key: const PageStorageKey('orders-list'),
+                            itemCount: portfolio.orders.length,
+                            separatorBuilder: (_, _) => const Divider(indent: 68),
+                            itemBuilder: (context, index) {
+                              final order = portfolio.orders[index];
+                              return _OrderRow(key: ValueKey(order.id), order: order);
+                            },
+                          ),
+                        ),
                       ),
               ),
             ],
@@ -80,29 +164,37 @@ class _OrderRow extends StatelessWidget {
     final pnl = order.realizedPnl;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(
         children: [
-          Container(
-            width: 44,
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            decoration: BoxDecoration(
-              color: sideColor.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: Text(
-              order.side.label.toUpperCase(),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.labelSmall?.copyWith(color: sideColor, fontWeight: FontWeight.w700),
-            ),
-          ),
+          StockAvatar(symbol: order.symbol, size: 38),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(order.symbol, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
-                const SizedBox(height: 2),
+                Row(
+                  children: [
+                    Text(order.symbol, style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: sideColor.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Text(
+                        order.side.label.toUpperCase(),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: sideColor,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 3),
                 Text(formatDateTime(order.placedAt), style: numbers.copyWith(color: muted)),
               ],
             ),
@@ -114,7 +206,7 @@ class _OrderRow extends StatelessWidget {
               children: [
                 FittedText(
                   '${order.quantity} × ${order.price.format()}',
-                  style: theme.textTheme.bodyMedium!.merge(tabularFigures),
+                  style: theme.textTheme.bodyMedium!.merge(tabularFigures).copyWith(fontWeight: FontWeight.w600),
                 ),
                 const SizedBox(height: 2),
                 FittedText(

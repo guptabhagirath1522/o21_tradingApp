@@ -2,7 +2,6 @@
 
 A Flutter trading-app prototype driven by a mock real-time market feed. It has four features: **Watchlists**, a **Live Market** overview, a **Buy/Sell ticket**, and **Holdings** with live P&L. Ten NSE stocks are used throughout: RELIANCE, TCS, INFY, HDFCBANK, ICICIBANK, SBIN, ITC, LT, BHARTIARTL, AXISBANK.
 
-> Walkthrough video: _add your Loom / recording link here_
 
 ## Running
 
@@ -15,8 +14,8 @@ flutter pub get && flutter run
 No backend, keys or extra setup. Runs on Android, iOS, web, Windows, macOS and Linux.
 
 ```bash
-flutter test      # 75 unit + widget tests
-flutter analyze   # clean
+flutter test      
+flutter analyze  
 ```
 
 ## Features
@@ -28,7 +27,6 @@ flutter analyze   # clean
 | **Holdings** | Summary card (invested, current value, total P&L ₹ and %), then rows showing qty, avg cost, LTP, current value and P&L. Sort by P&L (default, high → low), symbol, or current value. Pick the active sort again to flip its direction. |
 | **Orders** | Executed order history with wallet balance. Sells show realised P&L. |
 
-The **feed chip** in every app bar (e.g. `20 ticks/s`) opens the feed settings: pause/resume, tick rate per stock (0.5 – 20/s, where 5+ is stress level), a toggle for Flutter's performance overlay to check for jank, and **Reset demo account**.
 
 ## Architecture
 
